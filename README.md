@@ -1,5 +1,8 @@
 # AI-Powered Website Link Analysis API
 
+> **Demo availability:** This repository is a local development project; no public hosted demo has been verified. Follow the setup or example instructions below. [Developer portfolio](https://harshith29122004-lgtm.github.io/portfolio/).
+
+
 This project accepts a public website URL, reads the page's visible HTML content and asks a language model to prepare a structured business review. I kept the first version focused on one page rather than crawling an entire domain, so the analysis has a clear source and the request stays manageable.
 
 ## What the API returns
