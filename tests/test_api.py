@@ -236,7 +236,11 @@ def test_llm_response_is_validated_before_returning(monkeypatch):
         async def create(self, **kwargs):
             assert kwargs["response_format"] == {"type": "json_object"}
             assert "untrusted input" in kwargs["messages"][1]["content"]
-            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps(valid_result)))])
+            envelope = {
+                "brand": valid_result["brand"],
+                "analysis": {key: value for key, value in valid_result.items() if key != "brand"},
+            }
+            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps(envelope)))])
 
     class FakeClient:
         def __init__(self, **kwargs):
@@ -252,3 +256,11 @@ def test_llm_response_is_validated_before_returning(monkeypatch):
     assert brand.name == "Acme"
     assert len(analysis.target_search_queries) == 5
     assert len(analysis.top_services) == 5
+
+
+def test_malformed_ipv6_url_is_rejected_without_dns():
+    import pytest
+    from fastapi import HTTPException
+    with pytest.raises(HTTPException) as exc:
+        website_extractor.validate_public_url("http://[invalid")
+    assert exc.value.status_code == 422
