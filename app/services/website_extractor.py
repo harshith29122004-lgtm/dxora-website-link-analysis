@@ -1,3 +1,4 @@
+import asyncio
 import ipaddress
 import socket
 from urllib.parse import urlparse
@@ -14,7 +15,11 @@ REDIRECT_CODES = {301, 302, 303, 307, 308}
 
 def validate_public_url(url: str) -> None:
     """Reject malformed URLs and hosts that resolve to non-public IP addresses."""
-    parsed = urlparse(url)
+    try:
+        parsed = urlparse(url)
+        _ = parsed.hostname
+    except ValueError:
+        raise HTTPException(status_code=422, detail="Enter a valid HTTP or HTTPS website URL.")
     if parsed.scheme not in {"http", "https"} or not parsed.hostname:
         raise HTTPException(status_code=422, detail="Enter a valid HTTP or HTTPS website URL.")
     if parsed.username or parsed.password:
@@ -44,7 +49,7 @@ def validate_public_url(url: str) -> None:
 
 
 async def extract_website(url: str) -> dict:
-    validate_public_url(url)
+    await asyncio.to_thread(validate_public_url, url)
     timeout = httpx.Timeout(settings.request_timeout_seconds)
     limits = httpx.Limits(max_connections=5, max_keepalive_connections=2)
     try:

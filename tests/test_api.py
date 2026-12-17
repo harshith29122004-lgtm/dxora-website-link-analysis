@@ -252,3 +252,11 @@ def test_llm_response_is_validated_before_returning(monkeypatch):
     assert brand.name == "Acme"
     assert len(analysis.target_search_queries) == 5
     assert len(analysis.top_services) == 5
+
+
+def test_malformed_ipv6_url_is_rejected_without_dns():
+    import pytest
+    from fastapi import HTTPException
+    with pytest.raises(HTTPException) as exc:
+        website_extractor.validate_public_url("http://[invalid")
+    assert exc.value.status_code == 422
