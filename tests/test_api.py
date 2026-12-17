@@ -236,7 +236,11 @@ def test_llm_response_is_validated_before_returning(monkeypatch):
         async def create(self, **kwargs):
             assert kwargs["response_format"] == {"type": "json_object"}
             assert "untrusted input" in kwargs["messages"][1]["content"]
-            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps(valid_result)))])
+            envelope = {
+                "brand": valid_result["brand"],
+                "analysis": {key: value for key, value in valid_result.items() if key != "brand"},
+            }
+            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps(envelope)))])
 
     class FakeClient:
         def __init__(self, **kwargs):
